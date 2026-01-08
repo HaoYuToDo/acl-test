@@ -3,6 +3,8 @@ import { InjectEntityManager } from '@nestjs/typeorm';
 import { User } from './entities/user.entity';
 import { Permission } from './entities/permission.entity';
 import { EntityManager } from 'typeorm';
+import { LoginUserDto } from './dto/login-user.dto';
+import { HttpException, HttpStatus } from '@nestjs/common';
 
 @Injectable()
 export class UserService {
@@ -63,5 +65,21 @@ export class UserService {
       permission8,
     ]);
     await this.entityManager.save([user1, user2]);
+  }
+
+  async login(loginUserDto: LoginUserDto) {
+    const user = await this.entityManager.findOneBy(User, {
+      username: loginUserDto.username,
+    });
+
+    if (!user) {
+      throw new HttpException('用户不存在', HttpStatus.ACCEPTED);
+    }
+
+    if (user.password !== loginUserDto.password) {
+      throw new HttpException('密码错误', HttpStatus.ACCEPTED);
+    }
+
+    return user;
   }
 }

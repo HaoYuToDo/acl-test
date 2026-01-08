@@ -13,8 +13,13 @@ export class UserController {
   }
 
   @Post('login')
-  login(@Body() loginUser: LoginUserDto, @Session() session) {
-    console.log(loginUser);
+  async login(@Body() loginUser: LoginUserDto, @Session() session) {
+    const user = await this.userService.login(loginUser);
+
+    session.user = {
+      username: user.username,
+    };
+
     return 'success';
   }
 }
