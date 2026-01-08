@@ -1,5 +1,6 @@
-import { Controller, Get } from '@nestjs/common';
+import { Controller, Get, Post, Body, Session } from '@nestjs/common';
 import { UserService } from './user.service';
+import { LoginUserDto } from './dto/login-user.dto';
 
 @Controller('user')
 export class UserController {
@@ -9,5 +10,11 @@ export class UserController {
   async initData() {
     await this.userService.initData();
     return 'done';
+  }
+
+  @Post('login')
+  login(@Body() loginUser: LoginUserDto, @Session() session) {
+    console.log(loginUser);
+    return 'success';
   }
 }
