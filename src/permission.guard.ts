@@ -5,6 +5,7 @@ import {
   Injectable,
   UnauthorizedException,
 } from '@nestjs/common';
+import { Reflector } from '@nestjs/core';
 import { Request } from 'express';
 import { UserService } from './user/user.service';
 
@@ -12,6 +13,9 @@ import { UserService } from './user/user.service';
 export class PermissionGuard implements CanActivate {
   @Inject(UserService)
   private userService: UserService;
+
+  @Inject(Reflector)
+  private reflector: Reflector;
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
     const request: Request = context.switchToHttp().getRequest();
@@ -23,8 +27,12 @@ export class PermissionGuard implements CanActivate {
 
     const foundUser = await this.userService.findByUsername(user.username);
 
-    console.log(foundUser);
+    const permission = this.reflector.get('permission', context.getHandler());
 
-    return true;
+    if (foundUser.permissions.some((item) => item.name === permission)) {
+      return true;
+    } else {
+      throw new UnauthorizedException('没有权限访问该接口');
+    }
   }
 }

@@ -6,6 +6,7 @@ import {
   Patch,
   Param,
   Delete,
+  SetMetadata,
 } from '@nestjs/common';
 import { AaaService } from './aaa.service';
 import { CreateAaaDto } from './dto/create-aaa.dto';
@@ -25,8 +26,8 @@ export class AaaController {
   }
 
   @Get()
-  @UseGuards(LoginGuard)
-  @UseGuards(PermissionGuard)
+  @UseGuards(LoginGuard, PermissionGuard)
+  @SetMetadata('permission', ['queryaaa'])
   findAll() {
     return this.aaaService.findAll();
   }
