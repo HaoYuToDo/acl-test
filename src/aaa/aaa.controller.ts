@@ -12,6 +12,7 @@ import { CreateAaaDto } from './dto/create-aaa.dto';
 import { UpdateAaaDto } from './dto/update-aaa.dto';
 import { LoginGuard } from '../login.guard';
 import { UseGuards } from '@nestjs/common';
+import { PermissionGuard } from 'src/permission.guard';
 
 @Controller('aaa')
 export class AaaController {
@@ -25,6 +26,7 @@ export class AaaController {
 
   @Get()
   @UseGuards(LoginGuard)
+  @UseGuards(PermissionGuard)
   findAll() {
     return this.aaaService.findAll();
   }
